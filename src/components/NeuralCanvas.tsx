@@ -132,15 +132,16 @@ void main() {
 export default function NeuralCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [shouldRender, setShouldRender] = useState(false);
+  const [shouldRender, setShouldRender] = useState(true);
 
   // Interactive interaction states
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const scrollRef = useRef({ current: 0, target: 0 });
 
   useEffect(() => {
-    const bypass = true;
-    if (bypass) {
+    // 1. Accessibility check: reduced motion fallback
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
       setShouldRender(false);
       return;
     }

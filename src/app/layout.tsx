@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Outfit, Inter } from "next/font/google";
 import "./globals.css";
 import { personalInfo } from "@/lib/data";
+import GlobalCanvas from "@/components/GlobalCanvas";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -42,9 +43,17 @@ export default function RootLayout({
       lang="en"
       className={`${outfit.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">
+      <body className="min-h-full flex flex-col font-sans relative overflow-x-hidden">
+        {/* Cinematic atmospheric overlays */}
+        <div className="film-grain" />
+        <div className="scanlines" />
+        
+        {/* Morphing 3D background */}
+        <GlobalCanvas />
+        
         {children}
       </body>
     </html>
   );
 }
+
