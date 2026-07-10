@@ -52,7 +52,7 @@
 # 🌐 Connect
 
 <p align="center">
-<a href="https://github.com/YOUR_USERNAME">GitHub</a> •
-<a href="https://linkedin.com/in/YOUR_USERNAME">LinkedIn</a> •
-<a href="https://yourportfolio.com">Portfolio</a>
+<a href="[https://github.com/YOUR_USERNAME](https://github.com/Rapolucharankumar)">GitHub</a> •
+<a href="[https://linkedin.com/in/YOUR_USERNAME](https://www.linkedin.com/in/charan-kumar-rapolu-358a8630b)">LinkedIn</a> •
+<a href="[https://yourportfolio.com](https://charan-dev-seven.vercel.app/)">Portfolio</a>
 </p>
