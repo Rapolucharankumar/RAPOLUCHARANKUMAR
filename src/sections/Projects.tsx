@@ -2,285 +2,505 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import SectionHeading from "@/components/SectionHeading";
-import ProjectCard from "@/components/ProjectCard";
+import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { projectsData, Project } from "@/lib/data";
-import { X, ExternalLink, HelpCircle, ShieldCheck, Cpu, Code2, AlertTriangle, Layers } from "lucide-react";
 import { Github } from "@/components/icons";
+import SectionLabel from "@/components/SectionLabel";
+import AnimatedText from "@/components/AnimatedText";
 
-export default function Projects() {
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
+// Accent colors for project number outlines  
+const accentColors = [
+  "rgba(79,124,255,0.35)",
+  "rgba(139,92,246,0.35)",
+  "rgba(20,184,166,0.35)",
+  "rgba(249,115,22,0.35)",
+  "rgba(236,72,153,0.35)",
+];
 
-  const handleOpenProject = (project: Project) => {
-    setActiveProject(project);
-    window.dispatchEvent(new CustomEvent("projectsDossierOpen"));
-  };
-
-  const handleCloseProject = () => {
-    setActiveProject(null);
-    window.dispatchEvent(new CustomEvent("projectsDossierClose"));
-  };
-
-  const shutterVariants = {
-    hidden: { 
-      opacity: 0, 
-      scaleX: 0.35, 
-      scaleY: 0.005,
-      transformOrigin: "center"
-    },
-    visible: {
-      opacity: 1,
-      scaleY: [0.005, 1, 1],
-      scaleX: [0.35, 0.35, 1],
-      transition: {
-        duration: 0.6,
-        times: [0, 0.45, 1], // Height first, then width
-        ease: [0.16, 1, 0.3, 1] as const
-      }
-    },
-    exit: {
-      opacity: 0,
-      scaleX: 0.35,
-      scaleY: 0.005,
-      transition: {
-        duration: 0.35,
-        ease: "easeIn" as const
-      }
-    }
-  };
-
-  const textResolveVariants = {
-    hidden: { opacity: 0, y: 12, filter: "brightness(2)" },
-    visible: {
-      opacity: 1,
-      y: 0,
-      filter: "brightness(1)",
-      transition: { 
-        type: "spring" as const, 
-        stiffness: 130, 
-        damping: 15,
-        delay: 0.35 
-      }
-    }
-  };
+function FeaturedProject({ project }: { project: Project }) {
+  const [showDetail, setShowDetail] = useState(false);
 
   return (
-    <section id="projects" className="py-28 bg-transparent relative overflow-hidden">
-      {/* Structural grid line drawing */}
-      <div className="absolute inset-0 bg-grid-pattern pointer-events-none opacity-20" />
+    <>
+      <motion.article
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+        className="group relative rounded-3xl overflow-hidden cursor-pointer"
+        style={{
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+        }}
+        onClick={() => setShowDetail(true)}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${project.title} details`}
+        onKeyDown={(e) => e.key === "Enter" && setShowDetail(true)}
+      >
+        {/* Large visual area */}
+        <div
+          className="relative h-72 sm:h-96 overflow-hidden"
+          style={{
+            background: `linear-gradient(135deg, rgba(79,124,255,0.08) 0%, rgba(139,92,246,0.06) 50%, rgba(20,184,166,0.04) 100%)`,
+          }}
+        >
+          {/* Grid overlay */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)`,
+              backgroundSize: "60px 60px",
+            }}
+          />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <SectionHeading
-          title="Projects"
-          subtitle="Immersive Prototypes"
-        />
+          {/* Large project number */}
+          <div
+            className="absolute -bottom-4 -right-4 text-[14rem] font-black leading-none select-none transition-transform duration-700 group-hover:scale-105"
+            style={{
+              color: "transparent",
+              WebkitTextStroke: `2px ${accentColors[0]}`,
+              fontFamily: "var(--font-geist), sans-serif",
+              letterSpacing: "-0.08em",
+            }}
+          >
+            01
+          </div>
 
-        {/* Project Cards Grid */}
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {projectsData.map((project, index) => (
-            <ProjectCard 
-              key={project.slug} 
-              project={project} 
-              index={index} 
-              onClick={() => handleOpenProject(project)}
-            />
+          {/* Featured badge */}
+          <div className="absolute top-6 left-6">
+            <span
+              className="text-xs px-3 py-1.5 rounded-full font-medium"
+              style={{
+                background: "rgba(79,124,255,0.15)",
+                border: "1px solid rgba(79,124,255,0.3)",
+                color: "var(--accent)",
+              }}
+            >
+              Featured
+            </span>
+          </div>
+
+          {/* Tech stack pills */}
+          <div className="absolute bottom-6 left-6 flex flex-wrap gap-2">
+            {project.techStack.slice(0, 4).map((tech) => (
+              <span key={tech} className="tech-pill" style={{ fontSize: "0.7rem" }}>
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="p-8">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2">
+              <h3
+                className="text-heading"
+                style={{
+                  fontSize: "clamp(1.5rem, 3vw, 2.25rem)",
+                  color: "var(--text-primary)",
+                }}
+              >
+                {project.title}
+              </h3>
+              <p className="text-sm leading-relaxed max-w-xl" style={{ color: "var(--text-secondary)" }}>
+                {project.description}
+              </p>
+            </div>
+
+            <motion.div
+              className="shrink-0 h-10 w-10 rounded-full flex items-center justify-center"
+              style={{
+                background: "var(--surface-2)",
+                border: "1px solid var(--border)",
+              }}
+              whileHover={{ scale: 1.1, borderColor: "var(--accent)" }}
+              transition={{ duration: 0.2 }}
+              aria-hidden="true"
+            >
+              <ArrowRight size={16} style={{ color: "var(--text-secondary)" }} />
+            </motion.div>
+          </div>
+
+          <div className="mt-6 flex items-center gap-4">
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="flex items-center gap-2 text-xs font-medium transition-colors hover:text-white"
+                style={{ color: "var(--text-secondary)" }}
+              >
+                <Github className="h-3.5 w-3.5" />
+                View source
+              </a>
+            )}
+            <span
+              className="text-xs"
+              style={{ color: "var(--text-muted)" }}
+            >
+              Click to explore →
+            </span>
+          </div>
+        </div>
+      </motion.article>
+
+      <ProjectModal
+        project={project}
+        isOpen={showDetail}
+        onClose={() => setShowDetail(false)}
+        index={0}
+      />
+    </>
+  );
+}
+
+function ProjectCard({
+  project,
+  index,
+}: {
+  project: Project;
+  index: number;
+}) {
+  const [showDetail, setShowDetail] = useState(false);
+  const colorIdx = (index + 1) % accentColors.length;
+
+  return (
+    <>
+      <motion.article
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.7, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+        className="group relative flex flex-col p-7 rounded-2xl cursor-pointer transition-all duration-300 surface surface-hover"
+        onClick={() => setShowDetail(true)}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${project.title} details`}
+        onKeyDown={(e) => e.key === "Enter" && setShowDetail(true)}
+      >
+        {/* Project number */}
+        <span
+          className="text-4xl font-black leading-none mb-6 select-none"
+          style={{
+            fontFamily: "var(--font-geist), sans-serif",
+            color: "transparent",
+            WebkitTextStroke: `1px ${accentColors[colorIdx]}`,
+            letterSpacing: "-0.06em",
+          }}
+        >
+          {String(index + 2).padStart(2, "0")}
+        </span>
+
+        <div className="flex-grow space-y-2">
+          <h3
+            className="text-base font-semibold transition-colors duration-200 group-hover:text-white"
+            style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}
+          >
+            {project.title}
+          </h3>
+          <p
+            className="text-sm leading-relaxed line-clamp-2"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            {project.description}
+          </p>
+        </div>
+
+        {/* Tech tags */}
+        <div className="mt-5 flex flex-wrap gap-1.5">
+          {project.techStack.slice(0, 3).map((tech) => (
+            <span key={tech} className="tech-pill" style={{ fontSize: "0.65rem" }}>
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        {/* Arrow */}
+        <div className="mt-5 flex items-center justify-between">
+          <div className="flex gap-3">
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="transition-colors hover:text-white"
+                style={{ color: "var(--text-muted)" }}
+                aria-label={`${project.title} GitHub`}
+              >
+                <Github className="h-4 w-4" />
+              </a>
+            )}
+          </div>
+          <ArrowUpRight
+            size={16}
+            className="transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            style={{ color: "var(--text-muted)" }}
+          />
+        </div>
+      </motion.article>
+
+      <ProjectModal
+        project={project}
+        isOpen={showDetail}
+        onClose={() => setShowDetail(false)}
+        index={index + 1}
+      />
+    </>
+  );
+}
+
+function ProjectModal({
+  project,
+  isOpen,
+  onClose,
+  index,
+}: {
+  project: Project;
+  isOpen: boolean;
+  onClose: () => void;
+  index: number;
+}) {
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-6">
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0"
+            style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(20px)" }}
+          />
+
+          {/* Panel */}
+          <motion.div
+            initial={{ opacity: 0, y: 60 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 40 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full sm:max-w-4xl max-h-[90vh] sm:max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl flex flex-col"
+            style={{
+              background: "var(--surface)",
+              border: "1px solid var(--border-strong)",
+            }}
+          >
+            {/* Header */}
+            <div
+              className="sticky top-0 z-10 flex items-center justify-between px-8 py-5"
+              style={{
+                background: "var(--surface)",
+                borderBottom: "1px solid var(--border)",
+              }}
+            >
+              <div className="flex items-center gap-4">
+                <span
+                  className="text-xs font-mono"
+                  style={{ color: "var(--accent)" }}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h2
+                  className="text-lg font-semibold"
+                  style={{
+                    color: "var(--text-primary)",
+                    fontFamily: "var(--font-geist), sans-serif",
+                  }}
+                >
+                  {project.title}
+                </h2>
+              </div>
+              <button
+                onClick={onClose}
+                className="flex items-center justify-center w-8 h-8 rounded-full transition-all"
+                style={{
+                  background: "var(--surface-2)",
+                  border: "1px solid var(--border)",
+                  color: "var(--text-secondary)",
+                }}
+                aria-label="Close modal"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-8 grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+              {/* Left — Description */}
+              <div className="lg:col-span-3 space-y-7">
+                <div>
+                  <p className="text-label mb-3">Overview</p>
+                  <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                    {project.description}
+                  </p>
+                </div>
+
+                {project.problem && (
+                  <div>
+                    <p className="text-label mb-3">Problem</p>
+                    <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                      {project.problem}
+                    </p>
+                  </div>
+                )}
+
+                {project.solution && (
+                  <div>
+                    <p className="text-label mb-3">Solution</p>
+                    <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                      {project.solution}
+                    </p>
+                  </div>
+                )}
+
+                {project.features && project.features.length > 0 && (
+                  <div>
+                    <p className="text-label mb-3">Key Features</p>
+                    <ul className="space-y-2">
+                      {project.features.map((f, i) => (
+                        <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "var(--text-secondary)" }}>
+                          <span
+                            className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0"
+                            style={{ background: "var(--accent)" }}
+                          />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Right — Meta */}
+              <div className="lg:col-span-2 space-y-6">
+                {/* Links */}
+                <div className="flex flex-col gap-3">
+                  {project.github && (
+                    <a
+                      href={project.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-sm font-medium transition-all duration-200"
+                      style={{
+                        background: "var(--surface-2)",
+                        border: "1px solid var(--border)",
+                        color: "var(--text-primary)",
+                      }}
+                      onMouseEnter={(e) => {
+                        (e.currentTarget as HTMLElement).style.borderColor = "var(--accent)";
+                      }}
+                      onMouseLeave={(e) => {
+                        (e.currentTarget as HTMLElement).style.borderColor = "var(--border)";
+                      }}
+                    >
+                      <Github className="h-4 w-4" />
+                      View on GitHub
+                    </a>
+                  )}
+                  {project.liveDemo && (
+                    <a
+                      href={project.liveDemo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2 py-3 px-5 rounded-xl text-sm font-medium"
+                      style={{
+                        background: "var(--accent)",
+                        color: "#fff",
+                      }}
+                    >
+                      <ArrowUpRight size={15} />
+                      Live Demo
+                    </a>
+                  )}
+                </div>
+
+                {/* Tech stack */}
+                <div>
+                  <p className="text-label mb-3">Tech Stack</p>
+                  <div className="flex flex-wrap gap-2">
+                    {project.techStack.map((tech) => (
+                      <span key={tech} className="tech-pill">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Challenges */}
+                {project.challenges && (
+                  <div>
+                    <p className="text-label mb-3">Engineering Challenge</p>
+                    <p className="text-sm leading-relaxed" style={{ color: "var(--text-secondary)" }}>
+                      {project.challenges}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export default function Projects() {
+  const [featured, ...rest] = projectsData;
+
+  return (
+    <section
+      id="projects"
+      className="section-pad"
+      style={{ borderTop: "1px solid var(--border)" }}
+      aria-label="Projects section"
+    >
+      <div className="container-xl">
+        <SectionLabel index="02" label="Selected Work" />
+
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
+          <AnimatedText
+            as="h2"
+            className="text-heading"
+            stagger={0.06}
+            style={{
+              fontSize: "clamp(2rem, 4vw, 3.25rem)",
+              color: "var(--text-primary)",
+            }}
+          >
+            {"Things I've built"}
+          </AnimatedText>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="text-sm max-w-xs text-right hidden sm:block"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            A selection of projects spanning AI, full-stack, and creative engineering.
+          </motion.p>
+        </div>
+
+        {/* Featured project */}
+        <div className="mb-8">
+          <FeaturedProject project={featured} />
+        </div>
+
+        {/* Grid of remaining projects */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {rest.map((project, i) => (
+            <ProjectCard key={project.slug} project={project} index={i} />
           ))}
         </div>
       </div>
-
-      {/* Full-Screen Interactive Aperture Blueprint Modal */}
-      <AnimatePresence>
-        {activeProject && (
-          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 sm:p-6 md:p-10 pointer-events-none">
-            {/* Dark blur overlay backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={handleCloseProject}
-              className="absolute inset-0 bg-black/95 backdrop-blur-xl pointer-events-auto"
-            />
-
-            {/* Aperture HUD Container (Principle 2: Split-Shutter Aperture Reveal) */}
-            <motion.div
-              variants={shutterVariants}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="relative w-full max-w-5xl h-[85vh] border border-white/10 rounded-3xl bg-[#02040a]/90 backdrop-blur-md shadow-2xl overflow-hidden flex flex-col pointer-events-auto hud-border"
-            >
-              {/* Scanline Sweep animation */}
-              <div className="scan-line-animation opacity-25" />
-
-              {/* Laser Sweep Overlay (Principle 4: High-Contrast Lighting Scan) */}
-              <motion.div
-                initial={{ y: "-100%" }}
-                animate={{ y: ["-100%", "100%"] }}
-                transition={{ duration: 1.2, ease: "easeInOut", delay: 0.45 }}
-                className="absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-secondary/20 to-transparent pointer-events-none z-20"
-              />
-              
-              {/* Grid Background in Dossier */}
-              <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none" />
-
-              {/* Dossier Header */}
-              <div className="flex justify-between items-center px-6 py-4 border-b border-white/5 bg-black/40 z-10 shrink-0 font-mono text-[9px] text-gray-500 uppercase tracking-widest">
-                <div className="flex items-center gap-2">
-                  <Cpu className="h-3.5 w-3.5 text-secondary animate-pulse" />
-                  <span>[ SYSTEM_DOSSIER: {activeProject.title.toUpperCase()} ]</span>
-                </div>
-                <button
-                  onClick={handleCloseProject}
-                  className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer border border-white/10 hover:border-secondary/40 rounded px-2 py-1"
-                >
-                  <X className="h-3 w-3" />
-                  <span>CLOSE</span>
-                </button>
-              </div>
-
-              {/* Dossier Content Body (Principle 4: High-Contrast Text Resolve) */}
-              <motion.div
-                variants={textResolveVariants}
-                initial="hidden"
-                animate="visible"
-                className="flex-grow overflow-y-auto p-6 md:p-8 space-y-8 z-10 custom-scrollbar"
-              >
-                
-                {/* Intro Title Panel */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pb-6 border-b border-white/5">
-                  <div className="lg:col-span-8 space-y-2">
-                    <h2 className="text-3xl font-display font-extrabold text-white tracking-tight">
-                      {activeProject.title}
-                    </h2>
-                    <p className="text-sm text-gray-400 leading-relaxed">
-                      {activeProject.description}
-                    </p>
-                  </div>
-
-                  {/* Actions Right Box */}
-                  <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3 w-full">
-                    {activeProject.github && (
-                      <a
-                        href={activeProject.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-black/60 py-3 px-4 text-xs font-mono font-semibold text-gray-300 transition-all hover:bg-white/5 hover:text-white hover:border-primary/50 text-center"
-                      >
-                        <Github className="h-4 w-4 text-primary" />
-                        GET_REPOSITORY
-                      </a>
-                    )}
-                    {activeProject.liveDemo && (
-                      <a
-                        href={activeProject.liveDemo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-secondary py-3 px-4 text-xs font-mono font-semibold text-white shadow-lg transition-transform hover:scale-[1.02] text-center"
-                      >
-                        <ExternalLink className="h-4 w-4" />
-                        LAUNCH_SIMULATOR
-                      </a>
-                    )}
-                  </div>
-                </div>
-
-                {/* Problem & Solution Matrix */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Problem Block */}
-                  {activeProject.problem && (
-                    <div className="border border-red-500/10 bg-red-950/5 rounded-2xl p-5 space-y-3">
-                      <div className="flex items-center gap-2 text-xs font-mono font-semibold text-red-400 uppercase">
-                        <HelpCircle className="h-4 w-4" />
-                        <span>01_DIAGNOSTIC: CHALLENGE</span>
-                      </div>
-                      <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                        {activeProject.problem}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Solution Block */}
-                  {activeProject.solution && (
-                    <div className="border border-green-500/10 bg-green-950/5 rounded-2xl p-5 space-y-3">
-                      <div className="flex items-center gap-2 text-xs font-mono font-semibold text-green-400 uppercase">
-                        <ShieldCheck className="h-4 w-4" />
-                        <span>02_DIAGNOSTIC: SOLUTION</span>
-                      </div>
-                      <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                        {activeProject.solution}
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Tech specifications & Challenges */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
-                  {/* Left Column: Tech Stack & Features */}
-                  <div className="lg:col-span-7 space-y-6">
-                    {/* Tech List */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-[10px] font-mono font-semibold text-gray-500 uppercase tracking-widest">
-                        <Code2 className="h-3.5 w-3.5 text-secondary" />
-                        <span>// TECHNICAL_STACK_METRICS</span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {activeProject.techStack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-lg bg-white/5 border border-white/5 px-3 py-1.5 text-xs font-mono font-medium text-gray-300"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Features List */}
-                    {activeProject.features && activeProject.features.length > 0 && (
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-2 text-[10px] font-mono font-semibold text-gray-500 uppercase tracking-widest">
-                          <Layers className="h-3.5 w-3.5 text-primary" />
-                          <span>// MODULE_CAPABILITIES</span>
-                        </div>
-                        <ul className="space-y-2">
-                          {activeProject.features.map((feature, i) => (
-                            <li key={i} className="flex items-start gap-2.5 text-xs md:text-sm text-gray-400 leading-relaxed">
-                              <span className="h-1.5 w-1.5 rounded-full bg-secondary shrink-0 mt-2" />
-                              <span>{feature}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Right Column: Challenges */}
-                  <div className="lg:col-span-5">
-                    {activeProject.challenges && (
-                      <div className="border border-white/5 bg-black/40 rounded-2xl p-5 space-y-3 h-full">
-                        <div className="flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 uppercase">
-                          <AlertTriangle className="h-4 w-4 text-primary animate-pulse" />
-                          <span>SYSTEM_RESTRICTION_LOG</span>
-                        </div>
-                        <p className="text-xs md:text-sm text-gray-400 leading-relaxed">
-                          {activeProject.challenges}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-              </motion.div>
-
-              {/* Dossier Footer */}
-              <div className="flex justify-between items-center px-6 py-4 border-t border-white/5 bg-black/40 z-10 shrink-0 font-mono text-[8px] text-gray-600 uppercase tracking-widest">
-                <span>INTEL_SYSTEM_REBUILT</span>
-                <span>STATE: SECURE_UPLINK</span>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

@@ -1,125 +1,223 @@
 "use client";
 
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import SectionHeading from "@/components/SectionHeading";
 import { timelineData } from "@/lib/data";
-import { Briefcase, GraduationCap, Award } from "lucide-react";
+import SectionLabel from "@/components/SectionLabel";
+import AnimatedText from "@/components/AnimatedText";
+
+const typeConfig: Record<string, { accent: string; label: string }> = {
+  experience:    { accent: "var(--accent)",           label: "Experience"    },
+  education:     { accent: "rgba(139,92,246,0.9)",    label: "Education"     },
+  certification: { accent: "rgba(245,158,11,0.9)",    label: "Certification" },
+};
 
 export default function Journey() {
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const sectionRef     = useRef<HTMLDivElement>(null);
+  const shouldReduce   = useReducedMotion();
 
-  // Scroll tracking to dynamically draw the timeline path
   const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start center", "end center"]
+    target:  sectionRef,
+    offset:  ["start center", "end center"],
   });
 
-  // Interpolate scroll progress to height of the drawing line
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  // Animate the timeline line drawing as the user scrolls through the section
+  const lineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
-  const getIcon = (type: string) => {
-    switch (type) {
-      case "experience":
-        return <Briefcase className="h-4 w-4 text-primary" />;
-      case "education":
-        return <GraduationCap className="h-4 w-4 text-secondary" />;
-      case "certification":
-        return <Award className="h-4 w-4 text-yellow-400" />;
-      default:
-        return <Award className="h-4 w-4" />;
-    }
-  };
-
-  const getBorderColor = (type: string) => {
-    switch (type) {
-      case "experience":
-        return "border-primary/40 bg-primary/10";
-      case "education":
-        return "border-secondary/40 bg-secondary/10";
-      case "certification":
-        return "border-yellow-500/40 bg-yellow-500/10";
-      default:
-        return "border-white/10 bg-black/60";
-    }
-  };
+  // Separate items by type
+  const experienceItems     = timelineData.filter((d) => d.type === "experience");
+  const educationItems      = timelineData.filter((d) => d.type === "education");
+  const certificationItems  = timelineData.filter((d) => d.type === "certification");
 
   return (
-    <section 
-      id="journey" 
+    <section
+      id="journey"
       ref={sectionRef}
-      className="py-28 bg-transparent relative overflow-hidden"
+      className="section-pad"
+      style={{ borderTop: "1px solid var(--border)" }}
+      aria-label="Journey section"
     >
-      {/* Background coordinate grid */}
-      <div className="absolute inset-0 bg-grid-pattern pointer-events-none opacity-20" />
+      <div className="container-xl">
+        <SectionLabel index="04" label="Experience & Education" />
 
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 relative z-10">
-        <SectionHeading title="Journey" subtitle="Navigational Flight Log" />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
+          <AnimatedText
+            as="h2"
+            className="text-heading"
+            stagger={0.06}
+            style={{
+              fontSize: "clamp(2rem, 4vw, 3.25rem)",
+              color: "var(--text-primary)",
+            }}
+          >
+            {"My journey so far"}
+          </AnimatedText>
+        </div>
 
-        {/* Timeline container */}
-        <div className="relative ml-4 md:ml-6 pl-8 md:pl-10 space-y-12 [perspective:1000px]">
-          
-          {/* Background Static Line */}
-          <div className="absolute left-0 top-2 bottom-2 w-[1px] bg-white/5" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
 
-          {/* Active Glowing Fiber-optic Line */}
-          {!shouldReduceMotion && (
-            <motion.div 
-              style={{ height: lineHeight }}
-              className="absolute left-0 top-2 w-[1.5px] bg-gradient-to-b from-primary via-secondary to-transparent origin-top shadow-[0_0_10px_rgba(6,182,212,0.3)] z-10"
-            />
-          )}
+          {/* ── Left: Experience + Education ────────────────── */}
+          <div className="lg:col-span-8">
+            {[
+              { title: "Work Experience",  items: experienceItems,  type: "experience"  },
+              { title: "Education",        items: educationItems,   type: "education"   },
+            ].map((group) => (
+              <div key={group.title} className="mb-12">
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  whileInView={{ opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5 }}
+                  className="text-label mb-6"
+                  style={{ color: typeConfig[group.type].accent }}
+                >
+                  {group.title}
+                </motion.p>
 
-          {/* Glowing laser head on the active trail */}
-          {!shouldReduceMotion && (
-            <motion.div
-              style={{ top: lineHeight }}
-              className="absolute left-[-3.5px] h-2 w-2 rounded-full bg-secondary shadow-[0_0_8px_#06b6d4] z-20 -translate-y-1"
-            />
-          )}
+                {/* Timeline */}
+                <div className="relative pl-8">
+                  {/* Vertical line */}
+                  <div
+                    className="absolute left-0 top-2 bottom-2 w-px"
+                    style={{ background: "var(--border)" }}
+                  />
 
-          {timelineData.map((item, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: -35, rotateY: 15 }}
-              whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.8, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="relative"
-            >
-              {/* Timeline marker icon node */}
-              <div
-                className={`absolute -left-[49px] md:-left-[57px] top-1 z-10 flex h-9 w-9 items-center justify-center rounded-full border-2 ${getBorderColor(
-                  item.type
-                )} shadow-md`}
-              >
-                {getIcon(item.type)}
-              </div>
+                  {/* Animated overlay line */}
+                  {!shouldReduce && (
+                    <motion.div
+                      style={{ scaleY: lineScaleY, transformOrigin: "top" }}
+                      className="absolute left-0 top-2 bottom-2 w-px origin-top"
+                      aria-hidden="true"
+                    />
+                  )}
 
-              {/* Card content */}
-              <div className="glass-panel border border-white/5 rounded-2xl p-6 transition-colors hover:border-secondary/30 relative overflow-hidden group shadow-lg bg-black/40 backdrop-blur-md">
-                {/* Horizontal scanner glow on hover */}
-                <div className="absolute inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-secondary/10 to-transparent -translate-y-full group-hover:animate-[scanning_3s_linear_infinite]" />
+                  <div className="space-y-8">
+                    {group.items.map((item, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true, margin: "-60px" }}
+                        transition={{
+                          duration: 0.65,
+                          delay: idx * 0.1,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className="relative"
+                      >
+                        {/* Dot */}
+                        <div
+                          className="absolute -left-8 top-1.5 h-2.5 w-2.5 rounded-full"
+                          style={{
+                            background: "var(--surface)",
+                            border: `2px solid ${typeConfig[item.type].accent}`,
+                            boxShadow: `0 0 8px ${typeConfig[item.type].accent}50`,
+                          }}
+                        />
 
-                <div className="flex flex-col md:flex-row md:items-start justify-between gap-2 mb-3">
-                  <div>
-                    <h3 className="text-lg font-bold text-white leading-tight">{item.title}</h3>
-                    <p className="text-sm font-semibold font-mono text-gray-500 mt-1 uppercase tracking-wider">
-                      // {item.subtitle}
-                    </p>
+                        {/* Card */}
+                        <div
+                          className="group p-6 rounded-2xl transition-all duration-300 surface surface-hover"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                            <div>
+                              <h3
+                                className="text-base font-semibold"
+                                style={{ color: "var(--text-primary)", letterSpacing: "-0.02em" }}
+                              >
+                                {item.title}
+                              </h3>
+                              <p
+                                className="text-sm mt-0.5"
+                                style={{ color: "var(--text-secondary)" }}
+                              >
+                                {item.subtitle}
+                              </p>
+                            </div>
+                            <span
+                              className="text-xs px-3 py-1 rounded-full shrink-0"
+                              style={{
+                                background: "var(--surface-2)",
+                                border: "1px solid var(--border)",
+                                color: "var(--text-muted)",
+                              }}
+                            >
+                              {item.date}
+                            </span>
+                          </div>
+                          <p
+                            className="text-sm leading-relaxed"
+                            style={{ color: "var(--text-secondary)" }}
+                          >
+                            {item.description}
+                          </p>
+                        </div>
+                      </motion.div>
+                    ))}
                   </div>
-                  <span className="inline-block text-[10px] font-mono font-semibold px-3 py-1 rounded-full bg-white/5 border border-white/5 text-gray-300 self-start md:self-start">
-                    {item.date}
-                  </span>
                 </div>
-                
-                <p className="text-xs md:text-sm leading-relaxed text-gray-400 mt-2">
-                  {item.description}
-                </p>
               </div>
-            </motion.div>
-          ))}
+            ))}
+          </div>
+
+          {/* ── Right: Certifications ────────────────────────── */}
+          <div className="lg:col-span-4">
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="text-label mb-6"
+              style={{ color: typeConfig.certification.accent }}
+            >
+              Credentials
+            </motion.p>
+
+            <div className="space-y-4">
+              {certificationItems.map((cert, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{
+                    duration: 0.6,
+                    delay: i * 0.1,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="p-5 rounded-xl surface surface-hover"
+                >
+                  <div className="flex items-start gap-3">
+                    <span
+                      className="mt-1 h-2 w-2 rounded-full shrink-0"
+                      style={{ background: typeConfig.certification.accent }}
+                    />
+                    <div className="space-y-0.5">
+                      <p
+                        className="text-sm font-medium"
+                        style={{ color: "var(--text-primary)" }}
+                      >
+                        {cert.title}
+                      </p>
+                      <p
+                        className="text-xs"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
+                        {cert.subtitle}
+                      </p>
+                      <p
+                        className="text-xs"
+                        style={{ color: "var(--text-muted)" }}
+                      >
+                        {cert.date}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
         </div>
       </div>
     </section>
